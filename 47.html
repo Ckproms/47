@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CK47 - Song Posting Website</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 0 20px 40px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #f4f4f9;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.4);
+    }
+    form#song-form {
+      background: #2d2d44cc;
+      padding: 25px 25px 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px #4b3a82aa;
+      margin-bottom: 30px;
+    }
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: 600;
+      color: #d1d1e0;
+    }
+    input[type="text"], input[type="url"], input[type="search"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: none;
+      font-size: 1em;
+      box-sizing: border-box;
+      transition: box-shadow 0.3s ease;
+    }
+    input[type="text"]:focus, input[type="url"]:focus, input[type="search"]:focus {
+      outline: none;
+      box-shadow: 0 0 8px #98a8f8;
+      background: #f0f1f5;
+      color: #2d2d44;
+    }
+    button {
+      margin-top: 20px;
+      background: #98a8f8;
+      color: #2d2d44;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1.1em;
+      cursor: pointer;
+      box-shadow: 0 5px 15px #6f78d8aa;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      user-select: none;
+    }
+    button:hover:not(:disabled) {
+      background: #7a85d1;
+      transform: scale(1.05);
+    }
+    button:disabled {
+      background: #6a7ba2;
+      cursor: default;
+      transform: none;
+    }
+    ul#song-list {
+      list-style-type: none;
+      padding: 0;
+      margin-top: 10px;
+    }
+    ul#song-list li {
+      background: #3a3a6ecc;
+      margin-bottom: 15px;
+      padding: 18px 22px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px #4b3a82aa;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.3s ease;
+      position: relative;
+    }
+    ul#song-list li:hover {
+      background-color: #525288cc;
+    }
+    ul#song-list li a, ul#song-list li input[type="text"], ul#song-list li input[type="url"] {
+      color: #c0c7ff;
+      font-weight: 700;
+      font-size: 1.15em;
+      text-decoration: none;
+      margin-bottom: 6px;
+      word-break: break-word;
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+    }
+    ul#song-list li a:hover {
+      text-decoration: underline;
+      color: #f0f3ff;
+    }
+    ul#song-list li input[type="text"], ul#song-list li input[type="url"] {
+      color: #eee;
+      font-weight: 600;
+    }
+    ul#song-list li input[type="text"]:focus, ul#song-list li input[type="url"]:focus {
+      outline: none;
+      background: #4a4a7ecc;
+      border-radius: 6px;
+      padding: 4px 8px;
+      color: #f4f4f9;
+    }
+    .artist {
+      color: #b0b5d0;
+      font-style: italic;
+      font-size: 0.95em;
+      user-select: none;
+      margin-bottom: 8px;
+    }
+    .actions {
+      margin-top: 6px;
+      display: flex;
+      gap: 10px;
+    }
+    .actions button {
+      background: #f28c28;
+      color: white;
+      font-weight: 700;
+      font-size: 0.9em;
+      padding: 6px 12px;
+      border-radius: 6px;
+      box-shadow: 0 3px 8px #d87f00cc;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      flex: none;
+    }
+    .actions button:hover {
+      background: #db7a00;
+      transform: scale(1.1);
+    }
+    .delete-btn {
+      background: #ff6b6b;
+      box-shadow: 0 3px 8px #c04141cc;
+    }
+    .delete-btn:hover {
+      background: #e04646;
+    }
+    #download-btn, #upload-btn {
+      display: inline-block;
+      margin: 0 8px 30px 0;
+      background: #f28c28;
+      color: white;
+      box-shadow: 0 5px 15px #d87f00cc;
+    }
+    #download-btn:hover, #upload-btn:hover {
+      background: #db7a00;
+    }
+    #upload-input {
+      display: none;
+    }
+    #controls {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 480px) {
+      body {
+        margin: 20px 15px 40px;
+        padding: 0 10px 40px;
+      }
+      button {
+        width: 100%;
+        padding: 14px 0;
+      }
+      .actions {
+        flex-direction: column;
+      }
+      .actions button {
+        width: 100%;
+      }
+      #download-btn, #upload-btn {
+        width: 48%;
+        margin: 0 1% 30px 1%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>CK47 - Song Posting Website</h1>
+
+  <form id="song-form" autocomplete="off">
+    <label for="title">Song Title:</label>
+    <input type="text" id="title" name="title" placeholder="Enter song title" required />
+
+    <label for="artist">Artist:</label>
+    <input type="text" id="artist" name="artist" placeholder="Enter artist name" required />
+
+    <label for="url">Listen Link (URL):</label>
+    <input type="url" id="url" name="url" placeholder="Enter link to listen" required />
+
+    <button type="submit">Post Song</button>
+  </form>
+
+  <input type="search" id="search" placeholder="Search songs by title or artist..." aria-label="Search songs" />
+
+  <div id="controls">
+    <button id="download-btn" title="Download all posted songs as JSON">Download Songs</button>
+    <button id="upload-btn" title="Upload songs JSON file">Upload Songs</button>
+    <input type="file" id="upload-input" accept=".json,application/json" />
+  </div>
+
+  <ul id="song-list" aria-live="polite" aria-label="List of posted songs">
+    <!-- Songs will appear here -->
+  </ul>
+
+  <script>
+    const form = document.getElementById('song-form');
+    const songList = document.getElementById('song-list');
+    const downloadBtn = document.getElementById('download-btn');
+    const uploadBtn = document.getElementById('upload-btn');
+    const uploadInput = document.getElementById('upload-input');
+    const searchInput = document.getElementById('search');
+
+    let songs = JSON.parse(localStorage.getItem('ck47-songs')) || [];
+    let filteredSongs = [...songs];
+
+    function saveSongs() {
+      localStorage.setItem('ck47-songs', JSON.stringify(songs));
+    }
+
+    function renderSongs(list = filteredSongs) {
+      songList.innerHTML = '';
+      if(list.length === 0){
+        const noSongs = document.createElement('p');
+        noSongs.textContent = "No songs found.";
+        noSongs.style.textAlign = 'center';
+        noSongs.style.color = '#bbb';
+        songList.appendChild(noSongs);
+        return;
+      }
+
+      list.forEach(({title, artist, url}, i) => {
+        const li = document.createElement('li');
+
+        // Editable fields or links
+        const titleEl = document.createElement('a');
+        titleEl.href = url;
+        titleEl.textContent = title;
+        titleEl.target = "_blank";
+        titleEl.rel = "noopener noreferrer";
+
+        const artistEl = document.createElement('div');
+        artistEl.textContent = `by ${artist}`;
+        artistEl.className = 'artist';
+
+        // Editable inputs (hidden initially)
+        const editTitle = document.createElement('input');
+        editTitle.type = 'text';
+        editTitle.value = title;
+        editTitle.style.display = 'none';
+
+        const editArtist = document.createElement('input');
+        editArtist.type = 'text';
+        editArtist.value = artist;
+        editArtist.style.display = 'none';
+        editArtist.style.fontStyle = 'normal';
+        editArtist.style.fontSize = '1em';
+        editArtist.style.color = '#eee';
+
+        const editUrl = document.createElement('input');
+        editUrl.type = 'url';
+        editUrl.value = url;
+        editUrl.style.display = 'none';
+
+        // Action buttons container
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.textContent = 'Edit';
+        editBtn.title = 'Edit this song';
+
+        const saveBtn = document.createElement('button');
+        saveBtn.textContent = 'Save';
+        saveBtn.title = 'Save changes';
+        saveBtn.style.display = 'none';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.textContent = 'Cancel';
+        cancelBtn.title = 'Cancel editing';
+        cancelBtn.style.display = 'none';
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.title = 'Delete this song';
+        deleteBtn.className = 'delete-btn';
+
+        // Edit button click
+        editBtn.addEventListener('click', () => {
+          titleEl.style.display = 'none';
+          artistEl.style.display = 'none';
+          editBtn.style.display = 'none';
+          deleteBtn.style.display = 'none';
+
+          editTitle.style.display = 'block';
+          editArtist.style.display = 'block';
+          editUrl.style.display = 'block';
+          saveBtn.style.display = 'inline-block';
+          cancelBtn.style.display = 'inline-block';
+
+          editTitle.focus();
+        });
+
+        // Cancel editing
+        cancelBtn.addEventListener('click', () => {
+          editTitle.style.display = 'none';
+          editArtist.style.display = 'none';
+          editUrl.style.display = 'none';
+          saveBtn.style.display = 'none';
+          cancelBtn.style.display = 'none';
+
+          titleEl.style.display = 'block';
+          artistEl.style.display = 'block';
+          editBtn.style.display = 'inline-block';
+          deleteBtn.style.display = 'inline-block';
+
+          // Reset edits to original values
+          editTitle.value = title;
+          editArtist.value = artist;
+          editUrl.value = url;
+        });
+
+        // Save edits
+        saveBtn.addEventListener('click', () => {
+          const newTitle = editTitle.value.trim();
+          const newArtist = editArtist.value.trim();
+          const newUrl = editUrl.value.trim();
+
+          if (!newTitle || !newArtist || !newUrl) {
+            alert('Please fill in all fields before saving.');
+            return;
+          }
+
+          // Update the song in main array
+          const index = songs.findIndex((s) => s.title === title && s.artist === artist && s.url === url);
+          if(index !== -1){
+            songs[index] = {title: newTitle, artist: newArtist, url: newUrl};
+            saveSongs();
+
+            // Update filteredSongs and re-filter if needed
+            filteredSongs = filterSongs(searchInput.value);
+            renderSongs(filteredSongs);
+          }
+        });
+
+        // Delete song
+        deleteBtn.addEventListener('click', () => {
+          if(confirm(`Delete "${title}" by ${artist}?`)){
+            const index = songs.findIndex((s) => s.title === title && s.artist === artist && s.url === url);
+            if(index !== -1){
+              songs.splice(index, 1);
+              saveSongs();
+
+              filteredSongs = filterSongs(searchInput.value);
+              renderSongs(filteredSongs);
+            }
+          }
+        });
+
+        // Append all
+        li.appendChild(editTitle);
+        li.appendChild(editArtist);
+        li.appendChild(editUrl);
+
+        li.appendChild(titleEl);
+        li.appendChild(artistEl);
+
+        actions.appendChild(editBtn);
+        actions.appendChild(saveBtn);
+        actions.appendChild(cancelBtn);
+        actions.appendChild(deleteBtn);
+
+        li.appendChild(actions);
+        songList.appendChild(li);
+      });
+    }
+
+    // Filter songs based on search text
+    function filterSongs(text) {
+      text = text.toLowerCase().trim();
+      if(!text) return [...songs];
+      return songs.filter(({title, artist}) =>
+        title.toLowerCase().includes(text) ||
+        artist.toLowerCase().includes(text)
+      );
+    }
+
+    // On form submit add song
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+
+      const title = form.title.value.trim();
+      const artist = form.artist.value.trim();
+      const url = form.url.value.trim();
+
+      if(title && artist && url){
+        songs.push({title, artist, url});
+        saveSongs();
+        filteredSongs = filterSongs(searchInput.value);
+        renderSongs(filteredSongs);
+        form.reset();
+      } else {
+        alert('Please fill in all fields correctly.');
+      }
+    });
+
+    // On search input
+    searchInput.addEventListener('input', () => {
+      filteredSongs = filterSongs(searchInput.value);
+      renderSongs(filteredSongs);
+    });
+
+    // Download songs as JSON file
+    downloadBtn.addEventListener('click', () => {
+      if(songs.length === 0){
+        alert('No songs to download.');
+        return;
+      }
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(songs, null, 2));
+      const dlAnchorElem = document.createElement('a');
+      dlAnchorElem.setAttribute("href", dataStr);
+      dlAnchorElem.setAttribute("download", "ck47_songs.json");
+      dlAnchorElem.click();
+    });
+
+    // Upload button click triggers file input
+    uploadBtn.addEventListener('click', () => uploadInput.click());
+
+    // Handle uploaded file
+    uploadInput.addEventListener('change', () => {
+      const file = uploadInput.files[0];
+      if(!file) return;
+
+      if(file.type !== 'application/json' && !file.name.endsWith('.json')){
+        alert('Please upload a valid JSON file.');
+        uploadInput.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const importedSongs = JSON.parse(event.target.result);
+          if(!Array.isArray(importedSongs)) throw new Error('Invalid JSON format.');
+
+          // Validate song objects
+          const validSongs = importedSongs.filter(s =>
+            s &&
+            typeof s.title === 'string' &&
+            typeof s.artist === 'string' &&
+            typeof s.url === 'string' &&
+            s.title.trim() && s.artist.trim() && s.url.trim()
+          );
+
+          if(validSongs.length === 0){
+            alert('No valid songs found in the uploaded file.');
+            uploadInput.value = '';
+            return;
+          }
+
+          // Merge with existing songs without duplicates (by title+artist+url)
+          validSongs.forEach(ns => {
+            if(!songs.some(s => s.title === ns.title && s.artist === ns.artist && s.url === ns.url)){
+              songs.push(ns);
+            }
+          });
+
+          saveSongs();
+          filteredSongs = filterSongs(searchInput.value);
+          renderSongs(filteredSongs);
+          alert(`Imported ${validSongs.length} song(s).`);
+        } catch (err) {
+          alert('Error reading JSON file: ' + err.message);
+        }
+        uploadInput.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    // Initial render
+    renderSongs();
+
+  </script>
+</body>
+</html[
+  {
+    "title": "Frank talk",
+    "artist": "Albert sparta",
+    "url": "https://ck47.com"
+  }
+]
